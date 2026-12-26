@@ -109,17 +109,19 @@ drawNg();
 def index():
     return render_template_string(HTML)
 
+@app.route("/health")
+def health():
+    return "OK", 200
+
 @app.route("/api/comments/<project_id>")
 def get_comments(project_id):
     headers = {"User-Agent": "Mozilla/5.0"}
     try:
-        # 1. プロジェクトの作成者を取得
         p_res = requests.get(f"https://api.scratch.mit.edu/projects/{project_id}", headers=headers, timeout=10)
         if p_res.status_code != 200:
             return jsonify({"error": f"プロジェクトが見つかりません (HTTP {p_res.status_code})"})
         author = p_res.json().get("author", {}).get("username")
 
-        # 2. コメント一覧を取得
         c_res = requests.get(
             f"https://api.scratch.mit.edu/users/{author}/projects/{project_id}/comments?offset=0&limit=40",
             headers=headers, timeout=10
